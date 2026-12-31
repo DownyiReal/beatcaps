@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Beatcaps · Kinetic subtitles</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='%23b696ff' stroke-width='5' d='M4 10v12M12 2v28M20 6v20M28 10v12'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="srt.js"></script>
+  <script defer src="render.js"></script>
+  <script defer src="project.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="rhythm.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 15v7m9-17v26m9-22v18m9-13v8"/></svg>
+      Beatcaps
+    </h1>
+    <div class="actions">
+      <button id="project" aria-label="Project" aria-haspopup="dialog" title="Save or open a project, or export styled subtitles">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1ZM3 10h18"/></svg>
+        <span>Project</span>
+      </button>
+      <button id="import">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 16v5h18v-5"/></svg>
+        Import<span> SRT</span>
+      </button>
+      <button id="save">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>
+        <span>Save </span>SRT
+      </button>
+      <button id="export" class="primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M6 4h14v14"/></svg>
+        Export<span> WebM</span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="captions">
+      <div class="row heading">
+        <h2>Captions <span id="count"></span></h2>
+        <button id="add" aria-label="Add caption" title="Add caption">+</button>
+      </div>
+      <div id="list"></div>
+      <div class="sync">
+        <button id="rhythm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M7.5 5v14M12 2v20M16.5 7v10M21 10v4"/></svg>
+          Tap word timing
+        </button>
+        <button id="guideButton" title="Load an optional local audio track" aria-label="Load an optional local audio track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V6l10-3v12M10 9l10-3"/><ellipse cx="6.5" cy="17.5" rx="3.5" ry="3"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="3"/></svg>
+        </button>
+        <input type="file" id="guideFile" accept="audio/*,video/*" hidden>
+        <audio id="guide" preload="auto"></audio>
+        <p id="guideStatus" class="hint" role="status">Add guide audio to hear the beat as you tap.</p>
+      </div>
+    </section>
+    <section class="stage" aria-label="Preview">
+      <canvas width="720" height="1280" id="screen" aria-label="Caption preview"></canvas>
+      <div class="controls">
+        <div class="player">
+          <button id="play" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>
+          </button>
+          <div class="timeline">
+            <input id="seek" type="range" min="0" max="10000" value="0" step="1" aria-label="Timeline">
+          </div>
+        </div>
+        <div class="readout"><span id="current"></span> / <span id="total"></span></div>
+      </div>
+    </section>
+    <aside>
+      <h2>Style</h2>
+      <div class="styles" role="group" aria-label="Caption style">
+        <button data-style="pop" aria-pressed="true"><b>Aa</b>Pop</button>
+        <button data-style="marker" aria-pressed="false"><b>Aa</b>Marker</button>
+        <button data-style="type" aria-pressed="false"><b>Aa</b>Type</button>
+        <button data-style="echo" aria-pressed="false"><b>Aa</b>Echo</button>
+      </div>
+      <div class="row">
+        <h3>Accent</h3>
+        <div class="swatches" role="group" aria-label="Accent color">
+          <button data-color="#ffe15c" aria-label="Yellow" aria-pressed="true"></button>
+          <button data-color="#ff94d8" aria-label="Pink" aria-pressed="false"></button>
+          <button data-color="#74f6e2" aria-label="Aqua" aria-pressed="false"></button>
+          <button data-color="#c1a6ff" aria-label="Lavender" aria-pressed="false"></button>
+          <button data-color="#ffffff" aria-label="White" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="setting">
+        <label for="size">Font size</label><output id="sizeVal" for="size"></output>
+        <input id="size" type="range" min="42" max="155" value="108">
+      </div>
+      <div class="setting">
+        <label for="position">Vertical position</label><output id="positionVal" for="position"></output>
+        <input id="position" type="range" min="8" max="92" value="61">
+      </div>
+      <h3>Backdrop</h3>
+      <div class="choices" role="group" aria-label="Preview backdrop">
+        <button data-bg="dusk" aria-pressed="true">Dusk</button>
+        <button data-bg="green" aria-pressed="false">Green</button>
+        <button data-bg="black" aria-pressed="false">Black</button>
+      </div>
+      <div class="wordsExport">
+        <button id="split">Save word-by-word SRT <span aria-hidden="true">↓</span></button>
+        <p class="hint" id="splitStatus" role="status">One caption per word with your tap timing.</p>
+      </div>
+    </aside>
+  </main>
+  <dialog id="projectDialog" aria-labelledby="projectTitle">
+    <div class="row">
+      <h2 id="projectTitle">Project</h2>
+      <button data-close aria-label="Close project panel">×</button>
+    </div>
+    <p id="projectSummary"></p>
+    <p>Keep captions, word timing and style together in a local JSON file. Guide audio stays out of the file.</p>
+    <div class="row fileActions">
+      <button id="openProject">Open JSON</button>
+      <button id="saveProject" class="primary">Save project</button>
+    </div>
+    <input id="projectFile" type="file" accept=".json,application/json" hidden>
+    <section id="restorePanel" aria-label="Review selected project" hidden>
+      <p class="candidateLabel">Selected project</p>
+      <h3 id="restoreSummary"></h3>
+      <p id="restorePreview"></p>
+      <p>Opening replaces your current captions and style, and disconnects any guide audio.</p>
+      <div class="row fileActions">
+        <button id="rejectProject">Cancel</button>
+        <button id="restoreProject" class="primary">Open project</button>
+      </div>
+    </section>
+    <section id="assPanel" aria-labelledby="assTitle">
+      <h3 id="assTitle">Styled subtitles</h3>
+      <div id="assPreview" aria-label="Active word color preview"></div>
+      <p>Keep each phrase on screen and highlight one word at a time. Use this subtitle file with FFmpeg or a compatible player.</p>
+      <button id="saveAss">Save styled ASS <span aria-hidden="true">↓</span></button>
+    </section>
+    <p id="projectStatus" role="status"></p>
+    <p role="alert"></p>
+  </dialog>
+  <dialog id="rhythmDialog" aria-labelledby="rhythmTitle">
+    <div class="row"><h2 id="rhythmTitle">Word timing</h2><button id="rhythmClose" aria-label="Cancel timing">×</button></div>
+    <p>Press <kbd>Space</kbd> or tap once per word. The first tap starts the caption.</p>
+    <div id="rhythmWords"></div>
+    <div id="beatBar"><div id="beatProgress"></div><div id="ticks"></div></div>
+    <div class="row"><span id="beatStart"></span><span id="beatEnd"></span></div>
+    <button id="tap">Start</button>
+    <p id="beatStatus" role="status"></p>
+    <div id="fineTune" class="setting">
+      <label id="fineLabel" for="fine">Adjust onset</label><output id="fineValue" for="fine"></output>
+      <input id="fine" type="range" min="0" max="2000" step="1" value="0">
+    </div>
+    <div class="row" id="rhythmActions">
+      <button id="equal">Reset</button>
+      <button id="review">Listen</button>
+      <button id="commitTiming" class="primary">Apply</button>
+    </div>
+  </dialog>
+  <dialog id="importDialog">
+    <h2>Import SRT</h2>
+    <p>Choose a UTF-8 file or paste SRT text. Importing replaces all current captions.</p>
+    <input type="file" id="file" accept=".srt,.txt">
+    <textarea id="source" rows="9" aria-label="SRT text" placeholder="1&#10;00:00:00,000 --> 00:00:02,000&#10;Let type breathe."></textarea>
+    <p role="alert"></p>
+    <div class="row"><button data-close>Cancel</button><button id="load" class="primary">Import captions</button></div>
+  </dialog>
+  <dialog id="editor">
+    <h2 id="editorTitle">Edit caption</h2>
+    <label>Start<input id="start" type="text"></label>
+    <label>End<input id="end" type="text"></label>
+    <label>Text<textarea id="words" rows="3"></textarea></label>
+    <p role="alert"></p>
+    <div class="row"><button id="remove">Delete cue</button><button data-close>Cancel</button><button id="apply" class="primary">Save</button></div>
+  </dialog>
+  <dialog id="recordDialog">
+    <h2>Export WebM</h2>
+    <p>Silent, 720 × 1280, up to 30 fps. Keep this tab visible during real-time recording.</p>
+    <label><input type="checkbox" id="key" checked> Use green screen for compositing</label>
+    <p id="status" role="status"></p>
+    <progress id="progress" value="0" hidden></progress>
+    <div class="row">
+      <button id="cancel">Close</button>
+      <button id="record" class="primary">Record</button>
+      <a id="download" download="beatcaps.webm" hidden>Download WebM</a>
+    </div>
+  </dialog>
+</body>
+</html>
